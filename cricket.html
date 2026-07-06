@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIKAS GOSWAMI — Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Condensed:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1F17;
+    --panel:#122A20;
+    --panel-2:#183426;
+    --line:#274438;
+    --ink:#F5F3EA;
+    --ink-dim:#8CA79A;
+    --amber:#FFC93C;
+    --red:#C8102E;
+
+    --font-display:'Teko', sans-serif;
+    --font-body:'Barlow Condensed', sans-serif;
+    --font-mono:'Share Tech Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation:none !important; transition:none !important;}
+  }
+
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,201,60,.06), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:20px;
+    font-weight:400;
+    line-height:1.5;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{max-width:100%; display:block;}
+  .wrap{ max-width:1140px; margin:0 auto; padding:0 32px; }
+
+  h1,h2,h3,.display{ font-family:var(--font-display); font-weight:600; letter-spacing:.01em; }
+  .mono{ font-family:var(--font-mono); }
+
+  /* ---------- Scoreboard panel (signature element) ---------- */
+  .board{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+  }
+  .board .bolt{
+    position:absolute;
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--line);
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03);
+  }
+  .board .bolt.tl{ top:8px; left:8px; }
+  .board .bolt.tr{ top:8px; right:8px; }
+  .board .bolt.bl{ bottom:8px; left:8px; }
+  .board .bolt.br{ bottom:8px; right:8px; }
+
+  .board-tag{
+    position:absolute;
+    top:-11px; left:22px;
+    background:var(--bg);
+    padding:0 8px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--amber);
+    letter-spacing:.04em;
+  }
+
+  /* Seam divider — cricket ball stitching motif */
+  .seam{
+    width:100%; height:20px;
+    margin:0;
+  }
+  .seam svg{ width:100%; height:100%; display:block; }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(11,31,23,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px; max-width:1140px; margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-size:24px; font-weight:600;
+    display:flex; align-items:center; gap:10px;
+    letter-spacing:.02em;
+  }
+  .live-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 8px var(--red);
+    animation:pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse{ 50%{ opacity:.3; } }
+  .nav-links{ display:flex; gap:30px; font-size:17px; font-weight:500; text-transform:uppercase; letter-spacing:.03em; }
+  .nav-links a{ color:var(--ink-dim); transition:color .2s; }
+  .nav-links a:hover{ color:var(--amber); }
+  .nav-links a:focus-visible, a:focus-visible, button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .nav-cta{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    padding:9px 16px;
+    border:1px solid var(--red);
+    color:var(--red);
+    transition:background .2s, color .2s;
+  }
+  .nav-cta:hover{ background:var(--red); color:var(--ink); }
+  .nav-toggle{ display:none; background:none; border:1px solid var(--line); color:var(--ink); padding:8px 12px; font-family:var(--font-mono); font-size:12px; cursor:pointer; }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:70px 0 50px; }
+  .hero-status{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--red);
+    letter-spacing:.06em;
+    margin-bottom:20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  h1.title{
+    font-size:clamp(38px, 6vw, 68px);
+    line-height:1.02;
+    letter-spacing:0;
+  }
+  h1.title .hl{ color:var(--amber); }
+  .hero-desc{
+    font-family:var(--font-body);
+    font-size:21px;
+    color:var(--ink-dim);
+    max-width:56ch;
+    margin:20px 0 36px;
+  }
+
+  .scoreboard-row{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:2px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .score-cell{
+    background:var(--panel-2);
+    padding:20px 16px;
+    text-align:center;
+  }
+  .score-label{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--ink-dim);
+    letter-spacing:.05em;
+    margin-bottom:8px;
+  }
+  .score-value{
+    font-family:var(--font-display);
+    font-size:34px;
+    color:var(--amber);
+    line-height:1;
+  }
+  .score-value.small{ font-size:22px; color:var(--ink); }
+
+  .cta-row{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-mono);
+    font-size:13px;
+    padding:14px 22px;
+    letter-spacing:.03em;
+  }
+  .btn.solid{ background:var(--red); color:var(--ink); }
+  .btn.outline{ border:1px solid var(--line); color:var(--ink); }
+  .btn:hover{ filter:brightness(1.15); }
+
+  /* ---------- Section shared ---------- */
+  section{ padding:56px 0; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:36px; flex-wrap:wrap; }
+  .section-head .num{ font-family:var(--font-mono); font-size:13px; color:var(--red); }
+  .section-title{ font-size:clamp(28px, 3.6vw, 38px); }
+  .section-line{ flex:1; height:1px; background:var(--line); min-width:40px; }
+
+  /* ---------- Scorecard (projects) — authentic innings table ---------- */
+  .innings-tag{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-dim);
+    letter-spacing:.06em;
+    margin-bottom:14px;
+  }
+  .sc-table{ overflow-x:auto; }
+  .sc-row{
+    display:grid;
+    grid-template-columns:1fr 0 56px 56px 48px 48px 64px;
+    gap:14px;
+    align-items:center;
+    padding:20px 22px;
+    border-bottom:1px solid var(--line);
+  }
+  .sc-row:last-child{ border-bottom:none; }
+  .sc-head{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-dim);
+    letter-spacing:.06em;
+    padding:14px 22px;
+    background:var(--panel-2);
+  }
+  .num-col{ text-align:right; }
+  .sc-batter{ display:flex; flex-direction:column; gap:6px; }
+  .sc-name{
+    font-family:var(--font-display);
+    font-size:24px;
+    color:var(--ink);
+  }
+  .sc-role{ color:var(--ink-dim); font-size:18px; }
+  .sc-dismissal{
+    font-family:var(--font-body);
+    font-style:italic;
+    font-size:16px;
+    color:var(--ink-dim);
+  }
+  .sc-dismissal.amber{ color:var(--amber); font-style:normal; }
+  .sc-tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .sc-stat{
+    font-family:var(--font-mono);
+    font-size:17px;
+    color:var(--ink);
+  }
+  .sc-sr{ color:var(--amber); }
+  .sc-featured{ background:rgba(255,201,60,.05); }
+  .sc-total{
+    font-family:var(--font-mono);
+    font-size:14px;
+    letter-spacing:.05em;
+    color:var(--ink);
+    background:var(--panel-2);
+    border-top:1px solid var(--line);
+  }
+  .sc-total .sc-sr{ font-weight:700; }
+  .chip{ font-family:var(--font-mono); font-size:10px; padding:4px 8px; border:1px solid var(--line); color:var(--ink-dim); }
+
+  @media (max-width: 700px){
+    .sc-row{ grid-template-columns:1fr; row-gap:10px; }
+    .sc-head{ display:none; }
+    .sc-row:not(.sc-total){ display:flex; flex-direction:column; }
+    .sc-row:not(.sc-total) .num-col{
+      display:inline-flex;
+      text-align:left;
+      margin-right:16px;
+    }
+    .sc-row:not(.sc-total)::after{ content:""; }
+    .sc-total{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  }
+
+  /* ---------- Innings (process) ---------- */
+  .over-list{ display:flex; flex-direction:column; gap:16px; }
+  .over{
+    display:grid;
+    grid-template-columns:90px 1fr;
+    gap:22px;
+    padding:22px;
+    align-items:start;
+  }
+  .over-tag{ font-family:var(--font-display); font-size:22px; color:var(--amber); }
+  .over-title{ font-family:var(--font-display); font-size:19px; margin-bottom:8px; }
+  .over-desc{ color:var(--ink-dim); font-size:18px; }
+
+  /* ---------- Career stats (skills) ---------- */
+  .stats-grid{ display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center; }
+  .about-text p{ color:var(--ink-dim); font-size:19px; margin-bottom:16px; max-width:52ch; }
+  .about-text strong{ color:var(--amber); }
+  .career-table{ display:flex; flex-direction:column; }
+  .career-row{
+    display:grid;
+    grid-template-columns:1fr 90px;
+    gap:16px;
+    align-items:center;
+    padding:16px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .career-row:first-child{ border-top:1px solid var(--line); }
+  .career-skill{ font-family:var(--font-display); font-size:19px; }
+  .career-bar-track{ height:8px; background:var(--panel-2); margin-top:8px; }
+  .career-bar-fill{ height:100%; width:0%; background:var(--amber); transition:width 1.2s ease; }
+  .career-avg{ font-family:var(--font-mono); font-size:16px; text-align:right; color:var(--amber); }
+
+  /* ---------- Selection / contact ---------- */
+  .selection-box{
+    padding:64px 36px;
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:18px;
+  }
+  .selection-tag{ font-family:var(--font-mono); font-size:12px; color:var(--amber); letter-spacing:.06em; }
+  .selection-box h2{ font-size:clamp(30px, 4.6vw, 50px); }
+  .selection-box p{ color:var(--ink-dim); font-size:19px; max-width:46ch; }
+  .contact-email{ font-family:var(--font-mono); font-size:clamp(16px,2.2vw,22px); color:var(--amber); }
+  .contact-links{ display:flex; gap:24px; font-size:16px; text-transform:uppercase; letter-spacing:.03em; margin-top:6px; }
+  .contact-links a{ color:var(--ink-dim); }
+  .contact-links a:hover{ color:var(--ink); }
+
+  footer{
+    padding:24px 0 40px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);
+  }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (max-width: 880px){
+    .nav-links, .nav-cta{ display:none; }
+    .nav-toggle{ display:block; }
+    .scoreboard-row{ grid-template-columns:1fr 1fr; }
+    .card-grid{ grid-template-columns:1fr; }
+    .stats-grid{ grid-template-columns:1fr; gap:36px; }
+    .over{ grid-template-columns:56px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="live-dot"></span>VIKAS GOSWAMI</div>
+    <div class="nav-links">
+      <a href="#scorecard">Scorecard</a>
+      <a href="#innings">Innings</a>
+      <a href="#career">Career</a>
+      <a href="#selection">Selection</a>
+    </div>
+    <a href="#selection" class="nav-cta">CALL UP ▸</a>
+    <button class="nav-toggle" onclick="document.getElementById('mnav').classList.toggle('open')">MENU</button>
+  </nav>
+  <div id="mnav" style="display:none; flex-direction:column; padding:0 32px 18px; gap:14px; font-size:17px; text-transform:uppercase;">
+    <a href="#scorecard">Scorecard</a>
+    <a href="#innings">Innings</a>
+    <a href="#career">Career</a>
+    <a href="#selection">Selection</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-status">● LIVE — INNINGS IN PROGRESS</p>
+    <h1 class="title">VIKAS GOSWAMI<br><span class="hl">UX DESIGNER</span> — OPENING BAT</h1>
+    <p class="hero-desc">
+      Four seasons designing web &amp; mobile products for fintech and health-tech teams.
+      I bat through the whole innings — from the first wireframe to shipped, coded UI.
+    </p>
+
+    <div class="scoreboard-row reveal">
+      <div class="score-cell">
+        <div class="score-label">MATCHES</div>
+        <div class="score-value">04</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">AVERAGE</div>
+        <div class="score-value">88.5</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">STRIKE RATE</div>
+        <div class="score-value">142</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">STATUS</div>
+        <div class="score-value small" style="color:var(--amber);">AVAILABLE</div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a href="#scorecard" class="btn solid">VIEW SCORECARD</a>
+      <a href="#selection" class="btn outline">CALL FOR SELECTION ▸</a>
+    </div>
+  </section>
+
+  <div class="seam">
+    <svg viewBox="0 0 1200 20" preserveAspectRatio="none">
+      <line x1="0" y1="10" x2="1200" y2="10" stroke="#274438" stroke-width="1"/>
+      <path d="M0,10 Q15,2 30,10 T60,10 T90,10 T120,10 T150,10 T180,10 T210,10 T240,10 T270,10 T300,10 T330,10 T360,10 T390,10 T420,10 T450,10 T480,10 T510,10 T540,10 T570,10 T600,10 T630,10 T660,10 T690,10 T720,10 T750,10 T780,10 T810,10 T840,10 T870,10 T900,10 T930,10 T960,10 T990,10 T1020,10 T1050,10 T1080,10 T1110,10 T1140,10 T1170,10 T1200,10"
+        fill="none" stroke="#C8102E" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/>
+    </svg>
+  </div>
+
+  <!-- Scorecard / projects -->
+  <section id="scorecard">
+    <div class="section-head reveal">
+      <span class="num">01</span>
+      <h2 class="section-title">SCORECARD</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="innings-tag reveal">1ST INNINGS — VIKAS GOSWAMI</div>
+
+    <div class="sc-table board reveal">
+      <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+
+      <div class="sc-row sc-head">
+        <span>BATTER</span>
+        <span></span>
+        <span class="num-col">R</span>
+        <span class="num-col">B</span>
+        <span class="num-col">4s</span>
+        <span class="num-col">6s</span>
+        <span class="num-col">SR</span>
+      </div>
+
+      <div class="sc-row">
+        <div class="sc-batter">
+          <span class="sc-name">Nimbus Health <span class="sc-role">— Onboarding</span></span>
+          <span class="sc-dismissal">not out · cut 9 steps to 3, decisions before fields</span>
+          <div class="sc-tags"><span class="chip">MOBILE</span><span class="chip">RESEARCH</span></div>
+        </div>
+        <span></span>
+        <span class="num-col sc-stat">42</span>
+        <span class="num-col sc-stat">38</span>
+        <span class="num-col sc-stat">5</span>
+        <span class="num-col sc-stat">1</span>
+        <span class="num-col sc-stat sc-sr">110.5</span>
+      </div>
+
+      <div class="sc-row sc-featured">
+        <div class="sc-batter">
+          <span class="sc-name">Ledger <span class="sc-role">— Design System</span></span>
+          <span class="sc-dismissal amber">★ man of the match · token library, 3 teams shipped on it</span>
+          <div class="sc-tags"><span class="chip">FIGMA</span><span class="chip">CSS</span></div>
+        </div>
+        <span></span>
+        <span class="num-col sc-stat">87</span>
+        <span class="num-col sc-stat">52</span>
+        <span class="num-col sc-stat">9</span>
+        <span class="num-col sc-stat">3</span>
+        <span class="num-col sc-stat sc-sr">167.3</span>
+      </div>
+
+      <div class="sc-row">
+        <div class="sc-batter">
+          <span class="sc-name">Fieldnote <span class="sc-role">— Dashboard</span></span>
+          <span class="sc-dismissal">not out · rebuilt around 3 daily questions, not the data</span>
+          <div class="sc-tags"><span class="chip">WEB APP</span><span class="chip">DATA VIZ</span></div>
+        </div>
+        <span></span>
+        <span class="num-col sc-stat">55</span>
+        <span class="num-col sc-stat">46</span>
+        <span class="num-col sc-stat">6</span>
+        <span class="num-col sc-stat">1</span>
+        <span class="num-col sc-stat sc-sr">119.6</span>
+      </div>
+
+      <div class="sc-row">
+        <div class="sc-batter">
+          <span class="sc-name">Kiln Studio <span class="sc-role">— Site &amp; Brand</span></span>
+          <span class="sc-dismissal">not out · brand mark to shipped site, solo</span>
+          <div class="sc-tags"><span class="chip">HTML/CSS</span><span class="chip">BRANDING</span></div>
+        </div>
+        <span></span>
+        <span class="num-col sc-stat">63</span>
+        <span class="num-col sc-stat">50</span>
+        <span class="num-col sc-stat">7</span>
+        <span class="num-col sc-stat">2</span>
+        <span class="num-col sc-stat sc-sr">126.0</span>
+      </div>
+
+      <div class="sc-row sc-total">
+        <span>TOTAL</span>
+        <span></span>
+        <span class="num-col">247</span>
+        <span class="num-col">186</span>
+        <span class="num-col">27</span>
+        <span class="num-col">7</span>
+        <span class="num-col sc-sr">132.8</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="seam">
+    <svg viewBox="0 0 1200 20" preserveAspectRatio="none">
+      <line x1="0" y1="10" x2="1200" y2="10" stroke="#274438" stroke-width="1"/>
+      <path d="M0,10 Q15,18 30,10 T60,10 T90,10 T120,10 T150,10 T180,10 T210,10 T240,10 T270,10 T300,10 T330,10 T360,10 T390,10 T420,10 T450,10 T480,10 T510,10 T540,10 T570,10 T600,10 T630,10 T660,10 T690,10 T720,10 T750,10 T780,10 T810,10 T840,10 T870,10 T900,10 T930,10 T960,10 T990,10 T1020,10 T1050,10 T1080,10 T1110,10 T1140,10 T1170,10 T1200,10"
+        fill="none" stroke="#C8102E" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/>
+    </svg>
+  </div>
+
+  <!-- Innings / process -->
+  <section id="innings">
+    <div class="section-head reveal">
+      <span class="num">02</span>
+      <h2 class="section-title">INNINGS BREAKDOWN</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="over-list">
+      <div class="over board reveal">
+        <span class="bolt tl"></span><span class="bolt br"></span>
+        <span class="over-tag">OV 1</span>
+        <div>
+          <div class="over-title">UNDERSTAND</div>
+          <p class="over-desc">Talk to users and stakeholders, read the data, write down the real problem.</p>
+        </div>
+      </div>
+      <div class="over board reveal">
+        <span class="bolt tl"></span><span class="bolt br"></span>
+        <span class="over-tag">OV 2</span>
+        <div>
+          <div class="over-title">STRUCTURE</div>
+          <p class="over-desc">Map flows and information architecture — most bugs are structural, not visual.</p>
+        </div>
+      </div>
+      <div class="over board reveal">
+        <span class="bolt tl"></span><span class="bolt br"></span>
+        <span class="over-tag">OV 3</span>
+        <div>
+          <div class="over-title">DESIGN</div>
+          <p class="over-desc">Wireframe, then design at high fidelity using existing system tokens.</p>
+        </div>
+      </div>
+      <div class="over board reveal">
+        <span class="bolt tl"></span><span class="bolt br"></span>
+        <span class="over-tag">OV 4</span>
+        <div>
+          <div class="over-title">BUILD &amp; TEST</div>
+          <p class="over-desc">Prototype or hand-code the front end, test with users, adjust before it ships.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="seam">
+    <svg viewBox="0 0 1200 20" preserveAspectRatio="none">
+      <line x1="0" y1="10" x2="1200" y2="10" stroke="#274438" stroke-width="1"/>
+      <path d="M0,10 Q15,2 30,10 T60,10 T90,10 T120,10 T150,10 T180,10 T210,10 T240,10 T270,10 T300,10 T330,10 T360,10 T390,10 T420,10 T450,10 T480,10 T510,10 T540,10 T570,10 T600,10 T630,10 T660,10 T690,10 T720,10 T750,10 T780,10 T810,10 T840,10 T870,10 T900,10 T930,10 T960,10 T990,10 T1020,10 T1050,10 T1080,10 T1110,10 T1140,10 T1170,10 T1200,10"
+        fill="none" stroke="#C8102E" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/>
+    </svg>
+  </div>
+
+  <!-- Career stats / about -->
+  <section id="career">
+    <div class="section-head reveal">
+      <span class="num">03</span>
+      <h2 class="section-title">CAREER STATS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="stats-grid reveal">
+      <div class="about-text">
+        <p>I'm a product designer with a front-end habit. Started in visual design, moved into UX after realizing most bad interfaces are bad decisions — not bad pixels — and picked up HTML/CSS so I could hand off designs that were actually feasible.</p>
+        <p>Mostly worked with early-stage fintech and health-tech teams, often as the first designer, so I've done research, UI, and some front-end implementation on nearly everything I've shipped.</p>
+        <p>Off the field: writing about <strong>design systems</strong> and coaching a weekend UX workshop.</p>
+      </div>
+      <div class="career-table">
+        <div class="career-row">
+          <div>
+            <div class="career-skill">USER RESEARCH</div>
+            <div class="career-bar-track"><div class="career-bar-fill" data-fill="90"></div></div>
+          </div>
+          <div class="career-avg">90.0</div>
+        </div>
+        <div class="career-row">
+          <div>
+            <div class="career-skill">UI DESIGN</div>
+            <div class="career-bar-track"><div class="career-bar-fill" data-fill="95"></div></div>
+          </div>
+          <div class="career-avg">95.0</div>
+        </div>
+        <div class="career-row">
+          <div>
+            <div class="career-skill">HTML / CSS</div>
+            <div class="career-bar-track"><div class="career-bar-fill" data-fill="75"></div></div>
+          </div>
+          <div class="career-avg">75.0</div>
+        </div>
+        <div class="career-row">
+          <div>
+            <div class="career-skill">DESIGN SYSTEMS</div>
+            <div class="career-bar-track"><div class="career-bar-fill" data-fill="85"></div></div>
+          </div>
+          <div class="career-avg">85.0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selection / contact -->
+  <section id="selection">
+    <div class="selection-box board reveal">
+      <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+      <p class="selection-tag">◉ SELECTION COMMITTEE — OPEN CALL</p>
+      <h2>AVAILABLE FOR SELECTION</h2>
+      <p>Open to freelance case studies and full-time roles starting Q3 2026. Reach out and I'll usually reply within a day.</p>
+      <a class="contact-email" href="mailto:vikasgoswami9718@gmail.com">vikasgoswami9718@gmail.com</a>
+      <div class="contact-links">
+        <a href="#">LinkedIn</a>
+        <a href="#">Dribbble</a>
+        <a href="#">Resume</a>
+      </div>
+      <a href="mailto:vikasgoswami9718@gmail.com" class="btn solid" style="margin-top:14px;">SEND SELECTION REQUEST ▸</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 VIKAS GOSWAMI</span>
+    <span>STUMPS — END OF PLAY</span>
+  </footer>
+
+</main>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        e.target.querySelectorAll('.career-bar-fill').forEach(bar=>{
+          bar.style.width = bar.dataset.fill + '%';
+        });
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  revealEls.forEach(el=>io.observe(el));
+
+  const mnav = document.getElementById('mnav');
+  new MutationObserver(()=>{ mnav.style.display = mnav.classList.contains('open') ? 'flex' : 'none'; })
+    .observe(mnav, { attributes:true, attributeFilter:['class'] });
+</script>
+
+</body>
+</html>

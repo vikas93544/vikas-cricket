@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIKAS GOSWAMI — Driver Telemetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0B0D;
+    --panel:#141619;
+    --panel-2:#1B1E22;
+    --line:#2B2F35;
+    --ink:#E9EAEC;
+    --ink-dim:#7B818A;
+    --red:#E10600;
+    --lime:#C8FF00;
+    --purple:#9B4DFF;
+
+    --font-display:'Orbitron', sans-serif;
+    --font-body:'Rajdhani', sans-serif;
+    --font-mono:'Share Tech Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation:none !important; transition:none !important;}
+  }
+
+  body{
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 2px, transparent 2px 6px),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:19px;
+    font-weight:500;
+    line-height:1.5;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{max-width:100%; display:block;}
+
+  .wrap{ max-width:1160px; margin:0 auto; padding:0 32px; }
+
+  h1,h2,h3,.mono{ font-family:var(--font-display); }
+  .data{ font-family:var(--font-mono); }
+
+  /* ---------- HUD panel (signature element) ---------- */
+  .hud{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+  }
+  .hud::before, .hud::after, .hud .hc-bl, .hud .hc-br{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    border-color:var(--lime);
+    border-style:solid;
+  }
+  .hud::before{ top:-1px; left:-1px; border-width:2px 0 0 2px; }
+  .hud::after{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
+  .hud .hc-bl{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; }
+  .hud .hc-br{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+
+  .hud-tag{
+    position:absolute;
+    top:-10px;
+    left:20px;
+    background:var(--bg);
+    padding:0 8px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.05em;
+    color:var(--lime);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,11,13,.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1160px; margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-size:16px; font-weight:700;
+    display:flex; align-items:center; gap:10px;
+    letter-spacing:.03em;
+  }
+  .status-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--lime);
+    box-shadow:0 0 8px var(--lime);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 50%{ opacity:.35; } }
+  .nav-links{ display:flex; gap:32px; font-size:16px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; }
+  .nav-links a{ color:var(--ink-dim); transition:color .2s; }
+  .nav-links a:hover{ color:var(--lime); }
+  .nav-links a:focus-visible, a:focus-visible, button:focus-visible{ outline:2px solid var(--lime); outline-offset:3px; }
+  .nav-cta{
+    font-family:var(--font-mono);
+    font-size:13px;
+    padding:9px 16px;
+    border:1px solid var(--red);
+    color:var(--red);
+    transition:background .2s, color .2s;
+  }
+  .nav-cta:hover{ background:var(--red); color:var(--ink); }
+  .nav-toggle{ display:none; background:none; border:1px solid var(--line); color:var(--ink); padding:8px 12px; font-family:var(--font-mono); font-size:12px; cursor:pointer; }
+
+  /* ---------- Hero: dashboard ---------- */
+  .hero{ padding:80px 0 70px; }
+  .hero-status{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--lime);
+    letter-spacing:.06em;
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-status::before{ content:""; width:20px; height:1px; background:var(--lime); }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr 280px;
+    gap:50px;
+    align-items:center;
+  }
+  h1.title{
+    font-size:clamp(30px, 4.6vw, 54px);
+    font-weight:800;
+    line-height:1.15;
+    letter-spacing:-.01em;
+  }
+  h1.title .hl{ color:var(--red); }
+  .hero-desc{
+    font-size:20px;
+    color:var(--ink-dim);
+    max-width:52ch;
+    margin:22px 0 30px;
+  }
+  .telemetry-row{
+    display:grid;
+    grid-template-columns:repeat(3, auto);
+    gap:36px;
+    margin-bottom:32px;
+  }
+  .tstat-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-dim);
+    letter-spacing:.05em;
+    margin-bottom:6px;
+  }
+  .tstat-value{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-mono);
+    font-size:13px;
+    padding:14px 22px;
+    letter-spacing:.04em;
+  }
+  .btn.solid{ background:var(--red); color:var(--ink); }
+  .btn.outline{ border:1px solid var(--line); color:var(--ink); }
+  .btn:hover{ filter:brightness(1.15); }
+
+  /* Speedometer gauge */
+  .gauge-wrap{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:22px; }
+  .gauge-num{
+    font-family:var(--font-display);
+    font-size:34px;
+    font-weight:800;
+    margin-top:-88px;
+  }
+  .gauge-sub{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-dim);
+    letter-spacing:.05em;
+  }
+  .gauge-caption{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--lime);
+    margin-top:6px;
+  }
+
+  /* ---------- Section shared ---------- */
+  section{ padding:64px 0; }
+  .section-head{
+    display:flex; align-items:baseline; gap:16px;
+    margin-bottom:40px; flex-wrap:wrap;
+  }
+  .section-head .num{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--red);
+  }
+  .section-title{
+    font-size:clamp(22px, 2.8vw, 30px);
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  .section-line{ flex:1; height:1px; background:var(--line); min-width:40px; }
+
+  /* ---------- Lap times (projects) ---------- */
+  .laps{ display:flex; flex-direction:column; }
+  .lap-head, .lap-row{
+    display:grid;
+    grid-template-columns:70px 1.4fr 1.4fr 110px 100px;
+    gap:18px;
+    align-items:center;
+    padding:20px 18px;
+  }
+  .lap-head{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-dim);
+    letter-spacing:.05em;
+    border-bottom:1px solid var(--line);
+  }
+  .lap-row{
+    border-bottom:1px solid var(--line);
+    transition:background .2s;
+  }
+  .lap-row:hover{ background:var(--panel); }
+  .lap-num{ font-family:var(--font-mono); color:var(--ink-dim); }
+  .lap-project{ font-family:var(--font-display); font-size:16px; font-weight:600; }
+  .lap-desc{ color:var(--ink-dim); font-size:16px; }
+  .lap-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .chip{
+    font-family:var(--font-mono);
+    font-size:10px;
+    padding:3px 8px;
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+  }
+  .lap-time{ font-family:var(--font-mono); font-size:15px; text-align:right; }
+  .fastest{ color:var(--purple); }
+  .lap-badge{
+    font-family:var(--font-mono);
+    font-size:10px;
+    text-align:right;
+    color:var(--ink-dim);
+  }
+  .lap-badge.best{ color:var(--purple); }
+
+  /* ---------- Pit stop (process) ---------- */
+  .pit-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+  }
+  .pit-card{ padding:24px; }
+  .pit-time{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--lime);
+    margin-bottom:14px;
+  }
+  .pit-title{ font-family:var(--font-display); font-size:15px; font-weight:700; margin-bottom:10px; }
+  .pit-desc{ color:var(--ink-dim); font-size:16px; }
+
+  /* ---------- Car specs (skills) ---------- */
+  .specs-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:50px;
+    align-items:center;
+  }
+  .about-text p{ color:var(--ink-dim); font-size:19px; margin-bottom:16px; max-width:52ch; }
+  .about-text strong{ color:var(--lime); }
+  .dial-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:24px;
+  }
+  .dial{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px; }
+  .dial-value{
+    font-family:var(--font-display);
+    font-size:22px;
+    font-weight:700;
+    margin-top:-56px;
+  }
+  .dial-label{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--ink-dim);
+    letter-spacing:.04em;
+    text-align:center;
+  }
+
+  /* ---------- Radio / contact ---------- */
+  .radio-box{
+    padding:70px 40px;
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:20px;
+  }
+  .radio-tag{ font-family:var(--font-mono); font-size:12px; color:var(--red); letter-spacing:.08em; }
+  .radio-box h2{
+    font-size:clamp(28px, 4.4vw, 46px);
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  .radio-box p{ color:var(--ink-dim); font-size:19px; max-width:46ch; }
+  .contact-email{ font-family:var(--font-mono); font-size:clamp(16px,2.2vw,22px); color:var(--lime); }
+  .contact-links{ display:flex; gap:26px; font-size:15px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; margin-top:6px; }
+  .contact-links a{ color:var(--ink-dim); }
+  .contact-links a:hover{ color:var(--ink); }
+
+  footer{
+    padding:26px 0 40px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);
+  }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (max-width: 900px){
+    .nav-links, .nav-cta{ display:none; }
+    .nav-toggle{ display:block; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .gauge-wrap{ order:-1; }
+    .telemetry-row{ grid-template-columns:1fr 1fr; row-gap:20px; }
+    .lap-head{ display:none; }
+    .lap-row{ grid-template-columns:1fr; gap:8px; }
+    .lap-time, .lap-badge{ text-align:left; }
+    .pit-grid{ grid-template-columns:1fr 1fr; }
+    .specs-grid{ grid-template-columns:1fr; }
+    .dial-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 560px){
+    .pit-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="status-dot"></span>VIKAS GOSWAMI</div>
+    <div class="nav-links">
+      <a href="#laps">Lap Times</a>
+      <a href="#pit">Pit Stop</a>
+      <a href="#specs">Specs</a>
+      <a href="#radio">Radio</a>
+    </div>
+    <a href="#radio" class="nav-cta">BOX BOX BOX</a>
+    <button class="nav-toggle" onclick="document.getElementById('mnav').classList.toggle('open')">MENU</button>
+  </nav>
+  <div id="mnav" style="display:none; flex-direction:column; padding:0 32px 20px; gap:16px; font-size:16px; text-transform:uppercase;">
+    <a href="#laps">Lap Times</a>
+    <a href="#pit">Pit Stop</a>
+    <a href="#specs">Specs</a>
+    <a href="#radio">Radio</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-status">SYSTEM ONLINE — TELEMETRY LIVE</p>
+    <div class="hero-grid">
+      <div>
+        <h1 class="title">DRIVER: VIKAS GOSWAMI<br><span class="hl">UX DESIGNER</span> — GT CLASS</h1>
+        <p class="hero-desc">
+          Four seasons designing web &amp; mobile products for fintech and health-tech teams.
+          I take a build from wireframe to race-ready UI — Figma in the garage, CSS on track day.
+        </p>
+
+        <div class="telemetry-row">
+          <div>
+            <div class="tstat-label">LAPS COMPLETED</div>
+            <div class="tstat-value">04 SEASONS</div>
+          </div>
+          <div>
+            <div class="tstat-label">CURRENT TEAM</div>
+            <div class="tstat-value">NIMBUS HEALTH</div>
+          </div>
+          <div>
+            <div class="tstat-label">STATUS</div>
+            <div class="tstat-value" style="color:var(--lime);">AVAILABLE Q3 2026</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="#laps" class="btn solid">VIEW LAP TIMES</a>
+          <a href="#radio" class="btn outline">OPEN RADIO ▸</a>
+        </div>
+      </div>
+
+      <div class="gauge-wrap hud reveal">
+        <span class="hc-bl"></span><span class="hc-br"></span>
+        <span class="hud-tag">OVERALL</span>
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="82" fill="none" stroke="#2B2F35" stroke-width="12"/>
+          <circle class="gauge-arc" cx="100" cy="100" r="82" fill="none" stroke="#C8FF00" stroke-width="12"
+            stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"
+            transform="rotate(-90 100 100)" data-fill="92"/>
+        </svg>
+        <div class="gauge-num">92<span style="font-size:16px;">%</span></div>
+        <div class="gauge-sub">SKILL INDEX</div>
+        <div class="gauge-caption">▲ PERSONAL BEST</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lap times / projects -->
+  <section id="laps">
+    <div class="section-head reveal">
+      <span class="num">01</span>
+      <h2 class="section-title">LAP TIMES</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="laps hud reveal">
+      <span class="hc-bl"></span><span class="hc-br"></span>
+      <div class="lap-head">
+        <span>LAP</span><span>PROJECT</span><span>NOTES</span><span style="text-align:right;">RESULT</span><span style="text-align:right;">STATUS</span>
+      </div>
+
+      <div class="lap-row">
+        <span class="lap-num data">01</span>
+        <div>
+          <div class="lap-project">Nimbus Health — Onboarding</div>
+          <div class="lap-tags"><span class="chip">MOBILE</span><span class="chip">RESEARCH</span></div>
+        </div>
+        <div class="lap-desc">Cut a 9-step signup to 3 screens by cutting decisions, not fields.</div>
+        <span class="lap-time">-42% DROP</span>
+        <span class="lap-badge">CLEAR</span>
+      </div>
+
+      <div class="lap-row">
+        <span class="lap-num data fastest">02</span>
+        <div>
+          <div class="lap-project">Ledger — Design System</div>
+          <div class="lap-tags"><span class="chip">FIGMA</span><span class="chip">CSS</span></div>
+        </div>
+        <div class="lap-desc">Token-based component library shared across 3 product teams.</div>
+        <span class="lap-time fastest">3 TEAMS</span>
+        <span class="lap-badge best">★ FASTEST LAP</span>
+      </div>
+
+      <div class="lap-row">
+        <span class="lap-num data">03</span>
+        <div>
+          <div class="lap-project">Fieldnote — Dashboard</div>
+          <div class="lap-tags"><span class="chip">WEB APP</span><span class="chip">DATA VIZ</span></div>
+        </div>
+        <div class="lap-desc">Reworked analytics around the three questions users asked daily.</div>
+        <span class="lap-time">B2B LAUNCH</span>
+        <span class="lap-badge">CLEAR</span>
+      </div>
+
+      <div class="lap-row">
+        <span class="lap-num data">04</span>
+        <div>
+          <div class="lap-project">Kiln Studio — Site &amp; Brand</div>
+          <div class="lap-tags"><span class="chip">HTML/CSS</span><span class="chip">BRANDING</span></div>
+        </div>
+        <div class="lap-desc">Designed and hand-coded a site for a ceramics studio, mark to launch.</div>
+        <span class="lap-time">LAUNCHED</span>
+        <span class="lap-badge">CLEAR</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pit stop / process -->
+  <section id="pit">
+    <div class="section-head reveal">
+      <span class="num">02</span>
+      <h2 class="section-title">PIT STOP PROCEDURE</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="pit-grid">
+      <div class="pit-card hud reveal">
+        <span class="hc-bl"></span><span class="hc-br"></span>
+        <div class="pit-time data">STEP 01</div>
+        <div class="pit-title">UNDERSTAND</div>
+        <p class="pit-desc">Talk to users and stakeholders, read the data, write down the real problem.</p>
+      </div>
+      <div class="pit-card hud reveal">
+        <span class="hc-bl"></span><span class="hc-br"></span>
+        <div class="pit-time data">STEP 02</div>
+        <div class="pit-title">STRUCTURE</div>
+        <p class="pit-desc">Map flows and information architecture — most bugs are structural, not visual.</p>
+      </div>
+      <div class="pit-card hud reveal">
+        <span class="hc-bl"></span><span class="hc-br"></span>
+        <div class="pit-time data">STEP 03</div>
+        <div class="pit-title">DESIGN</div>
+        <p class="pit-desc">Wireframe, then design at high fidelity using existing system tokens.</p>
+      </div>
+      <div class="pit-card hud reveal">
+        <span class="hc-bl"></span><span class="hc-br"></span>
+        <div class="pit-time data">STEP 04</div>
+        <div class="pit-title">BUILD &amp; TEST</div>
+        <p class="pit-desc">Prototype or hand-code the front end, test with users, adjust before it ships.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Car specs / about -->
+  <section id="specs">
+    <div class="section-head reveal">
+      <span class="num">03</span>
+      <h2 class="section-title">CAR SPECS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="specs-grid reveal">
+      <div class="about-text">
+        <p>I'm a product designer with a front-end habit. Started in visual design, moved into UX after realizing most bad interfaces are bad decisions — not bad pixels — and picked up HTML/CSS so I could hand off designs that were actually feasible.</p>
+        <p>Mostly worked with early-stage fintech and health-tech teams, often as the first designer, so I've done research, UI, and some front-end implementation on nearly everything I've shipped.</p>
+        <p>Off track: writing about <strong>design systems</strong> and teaching a weekend UX workshop.</p>
+      </div>
+      <div class="dial-grid">
+        <div class="dial hud">
+          <span class="hc-bl"></span><span class="hc-br"></span>
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#2B2F35" stroke-width="9"/>
+            <circle class="gauge-arc" cx="60" cy="60" r="48" fill="none" stroke="#E10600" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"
+              transform="rotate(-90 60 60)" data-fill="90"/>
+          </svg>
+          <div class="dial-value">90%</div>
+          <div class="dial-label">RESEARCH</div>
+        </div>
+        <div class="dial hud">
+          <span class="hc-bl"></span><span class="hc-br"></span>
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#2B2F35" stroke-width="9"/>
+            <circle class="gauge-arc" cx="60" cy="60" r="48" fill="none" stroke="#C8FF00" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"
+              transform="rotate(-90 60 60)" data-fill="95"/>
+          </svg>
+          <div class="dial-value">95%</div>
+          <div class="dial-label">UI DESIGN</div>
+        </div>
+        <div class="dial hud">
+          <span class="hc-bl"></span><span class="hc-br"></span>
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#2B2F35" stroke-width="9"/>
+            <circle class="gauge-arc" cx="60" cy="60" r="48" fill="none" stroke="#9B4DFF" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"
+              transform="rotate(-90 60 60)" data-fill="75"/>
+          </svg>
+          <div class="dial-value">75%</div>
+          <div class="dial-label">HTML / CSS</div>
+        </div>
+        <div class="dial hud">
+          <span class="hc-bl"></span><span class="hc-br"></span>
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#2B2F35" stroke-width="9"/>
+            <circle class="gauge-arc" cx="60" cy="60" r="48" fill="none" stroke="#E10600" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"
+              transform="rotate(-90 60 60)" data-fill="85"/>
+          </svg>
+          <div class="dial-value">85%</div>
+          <div class="dial-label">DESIGN SYSTEMS</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Radio / contact -->
+  <section id="radio">
+    <div class="radio-box hud reveal">
+      <span class="hc-bl"></span><span class="hc-br"></span>
+      <p class="radio-tag">◉ TEAM RADIO — OPEN CHANNEL</p>
+      <h2>BOX, BOX, BOX.</h2>
+      <p>Open to freelance case studies and full-time roles starting Q3 2026. Reach out and I'll usually reply within a day.</p>
+      <a class="contact-email" href="mailto:vikasgoswami9718@gmail.com">vikasgoswami9718@gmail.com</a>
+      <div class="contact-links">
+        <a href="#">LinkedIn</a>
+        <a href="#">Dribbble</a>
+        <a href="#">Resume</a>
+      </div>
+      <a href="mailto:vikasgoswami9718@gmail.com" class="btn solid" style="margin-top:14px;">SEND TRANSMISSION ▸</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 VIKAS GOSWAMI</span>
+    <span>TELEMETRY SESSION ENDED</span>
+  </footer>
+
+</main>
+
+<script>
+  const CIRC_BIG = 515;   // 2 * PI * 82
+  const CIRC_SMALL = 302; // 2 * PI * 48
+
+  function animateArc(el){
+    const circ = el.getAttribute('r') == '82' ? CIRC_BIG : CIRC_SMALL;
+    const fill = parseFloat(el.dataset.fill);
+    const offset = circ - (circ * fill / 100);
+    el.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)';
+    requestAnimationFrame(()=>{ el.style.strokeDashoffset = offset; });
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        e.target.querySelectorAll('.gauge-arc').forEach(animateArc);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  revealEls.forEach(el=>io.observe(el));
+
+  // animate hero gauge immediately
+  window.addEventListener('load', ()=>{
+    document.querySelectorAll('.hero .gauge-arc').forEach(el=>{
+      setTimeout(()=>animateArc(el), 300);
+    });
+  });
+
+  const mnav = document.getElementById('mnav');
+  new MutationObserver(()=>{ mnav.style.display = mnav.classList.contains('open') ? 'flex' : 'none'; })
+    .observe(mnav, { attributes:true, attributeFilter:['class'] });
+</script>
+
+</body>
+</html>
